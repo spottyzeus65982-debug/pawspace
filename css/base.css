@@ -4,9 +4,13 @@
   --cream: #FFFDF6;
   --sand: #F7F0DE;
   --brown: #9D6638;
-  --dark: #4E220E;
+  --dark: #281208;
   --green: #82945B;
   --font: "Space Mono",monospace;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 * {

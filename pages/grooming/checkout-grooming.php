@@ -50,13 +50,14 @@ $total = array_sum($lines);
         <?php endforeach; ?>
         <div class="total"><span>Total:</span><strong><?= format_rupiah($total) ?></strong></div>
         <h3 style="margin-top:1.5rem">Payment Method:</h3>
-        <select><option>Qris</option></select>
+        <?= render_payment_select() ?>
       </aside>
       <div class="checkout-actions">
-        <a class="btn btn-green" href="#">Pay Now</a>
+        <a class="btn btn-green" href="#booked">Pay Now</a>
         <a class="btn btn-brown" href="<?= url('index.php') ?>">Continue Browsing</a>
       </div>
     </div>
   </div>
 </main>
+<?php render_popup('booked', 'You’ve Booked an Appointment', 'check', 'We’ll send you a notification a day before your appointment', 'Back to main page', url('index.php')); ?>
 <?php require PROJECT_ROOT . '/includes/layouts/site/footer.php'; ?>
