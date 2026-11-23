@@ -1,5 +1,14 @@
 <?php
 require_once __DIR__ . '/../../includes/core/bootstrap.php';
+
+// Dates not available (or check-out before check-in) => back to Paw Hotel with the "We Apologize!" popup.
+$checkInIso  = $_GET['check_in'] ?? '';
+$checkOutIso = $_GET['check_out'] ?? '';
+if ($checkInIso !== '' && $checkOutIso !== '' && !hotel_dates_available($checkInIso, $checkOutIso, $hotelFullDates)) {
+    header('Location: ' . url('pages/hotel/hotel.php?unavailable=1#reserve'));
+    exit;
+}
+$guestPet = ($_GET['pet'] ?? '') === 'cat' ? 'cat' : 'dog';
 $pageTitle = 'Checkout Hotel';
 $layout    = 'checkout';
 require PROJECT_ROOT . '/includes/layouts/site/header.php';
@@ -26,8 +35,8 @@ $total = array_sum($lines);
         <div><label>Check out date</label><input type="text" value="<?= escape_html($checkOut) ?>" readonly></div>
       </div>
       <div class="field-row">
-        <div><label>Pet Type</label><select><option>Dog</option><option>Cat</option></select></div>
-        <div><label>Room</label><select><option>Exclusive room</option></select></div>
+        <div><label>Pet Type</label><div class="select-wrap"><select><option value="dog"<?= $guestPet === 'dog' ? ' selected' : '' ?>>Dog</option><option value="cat"<?= $guestPet === 'cat' ? ' selected' : '' ?>>Cat</option></select></div></div>
+        <div><label>Room</label><div class="select-wrap"><select><option>Exclusive room</option></select></div></div>
       </div>
 
       <h3>Additional Pampering &amp; Spa Add Ons</h3>
@@ -48,13 +57,14 @@ $total = array_sum($lines);
         <?php endforeach; ?>
         <div class="total"><span>Total:</span><strong><?= format_rupiah($total) ?></strong></div>
         <h3 style="margin-top:1.5rem">Payment Method:</h3>
-        <select><option>Qris</option></select>
+        <?= render_payment_select() ?>
       </aside>
       <div class="checkout-actions">
-        <a class="btn btn-green" href="#">Pay Now</a>
+        <a class="btn btn-green" href="#reserved">Pay Now</a>
         <a class="btn btn-brown" href="<?= url('index.php') ?>">Continue Browsing</a>
       </div>
     </div>
   </div>
 </main>
+<?php render_popup('reserved', 'You’ve Made a Reservation', 'check', 'We’ll send a notification a day before your reservation', 'Back to main page', url('index.php')); ?>
 <?php require PROJECT_ROOT . '/includes/layouts/site/footer.php'; ?>

@@ -53,26 +53,33 @@ render_hero(
       <img src="<?= url('images/' . $product['image']) ?>" alt="<?= escape_html($product['name']) ?>">
       <h3><?= escape_html($product['name']) ?></h3>
       <div class="price"><span><?= format_rupiah($product['price']) ?></span><span>★ <?= (int) $product['rating'] ?></span></div>
-      <button class="btn btn-green" type="button">Add to Cart</button>
+      <a class="btn btn-green" href="#added">Add to Cart</a>
     </article>
     <?php endforeach; ?>
   </div>
 </section>
 
 <section class="container">
-  <div class="promo">
-    <div>
-      <h2><span>Pamper your</span>Pet: Expert Paw Grooming</h2>
-      <p>Look fresh, feel great. Our certified groomers provide gentle care, design-specific styling, and complete wellness services.</p>
-      <a class="btn btn-green" href="<?= url('pages/grooming/grooms.php') ?>">View grooming services ⌄</a>
+  <div class="banner" data-banner>
+    <?php foreach ($bannerSlides as $slideIndex => $slide): ?>
+    <div class="banner-slide banner--<?= escape_html($slide['theme']) ?><?= $slideIndex === 0 ? ' active' : '' ?>" data-banner-slide>
+      <div class="banner-text">
+        <h2><span><?= escape_html($slide['lead']) ?></span> <?= escape_html($slide['title']) ?></h2>
+        <p><?= escape_html($slide['text']) ?></p>
+        <a class="btn" href="<?= escape_html($slide['href']) ?>"><?= escape_html($slide['button']) ?> <?= ui_icon('chevron-down') ?></a>
+      </div>
+      <div class="banner-photos">
+        <?php foreach ($slide['photos'] as [$photoName, $photoLabel]): ?>
+        <?= render_photo($photoName, $photoLabel) ?>
+        <?php endforeach; ?>
+        <div class="dots" role="tablist" aria-label="Banner slides">
+          <?php foreach ($bannerSlides as $dotIndex => $dotSlide): ?>
+          <button type="button" data-banner-dot="<?= $dotIndex ?>" class="<?= $dotIndex === $slideIndex ? 'active' : '' ?>" aria-label="Show slide <?= $dotIndex + 1 ?>"></button>
+          <?php endforeach; ?>
+        </div>
+      </div>
     </div>
-    <div class="promo-photos">
-      <?= render_photo('banner-bath', 'Small dog being bathed') ?>
-      <?= render_photo('banner-bubble', 'Golden retriever with bubbles on its head') ?>
-      <?= render_photo('banner-nails', 'Nail clipping') ?>
-      <?= render_photo('banner-golden', 'Golden retriever with grooming product') ?>
-      <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    </div>
+    <?php endforeach; ?>
   </div>
 </section>
 
@@ -104,5 +111,7 @@ render_hero(
   </div>
   <?php endforeach; ?>
 </section>
+
+<?php render_popup('added', 'Added To Cart', 'bag', 'An item has been added to your cart', 'Check cart', '#cart'); ?>
 
 <?php require PROJECT_ROOT . '/includes/layouts/site/footer.php'; ?>

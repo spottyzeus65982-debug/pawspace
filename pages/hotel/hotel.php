@@ -29,17 +29,38 @@ render_hero(
     </div>
 
     <form class="card res-form" action="<?= url('pages/hotel/checkout-hotel.php') ?>" method="get">
-      <p><strong>Quick Reservation Search</strong></p>
-      <div class="toggle" style="margin-top:12px"><span class="on">Dog Guest</span><span>Cat Guest</span></div>
+      <p class="res-title"><?= ui_icon('search') ?> Quick Reservation Search</p>
+      <div class="toggle" role="radiogroup" aria-label="Guest type">
+        <label><input type="radio" name="pet" value="dog" checked><span>Dog Guest</span></label>
+        <label><input type="radio" name="pet" value="cat"><span>Cat Guest</span></label>
+      </div>
       <label for="service">Select Required Service</label>
-      <select id="service" name="service" style="margin-bottom:16px"><option>Hotel Boarding Suite</option></select>
-      <div class="field-row">
-        <div><label for="check-in">Check-in Date</label><input id="check-in" type="date" name="check_in"></div>
-        <div><label for="check-out">Check-out Date</label><input id="check-out" type="date" name="check_out"></div>
+      <div class="select-wrap" style="margin-bottom:16px">
+        <select id="service" name="service">
+          <?php foreach ($hotelServices as $service): ?><option><?= escape_html($service) ?></option><?php endforeach; ?>
+        </select>
       </div>
       <div class="field-row">
-        <div><label for="pets">Number of Pets</label><input id="pets" type="number" min="1" value="1" name="pets"></div>
-        <div><label for="size">Pet Size Tier</label><select id="size" name="size"><option>Small (under 5kg)</option></select></div>
+        <div><label for="check-in">Check-in Date</label><input id="check-in" type="date" name="check_in" required></div>
+        <div><label for="check-out">Check-out Date</label><input id="check-out" type="date" name="check_out" required></div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label for="pets">Number of Pet</label>
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="Fewer pets">&minus;</button>
+            <input id="pets" type="number" min="1" max="9" value="1" name="pets">
+            <button type="button" data-step="1" aria-label="More pets">+</button>
+          </div>
+        </div>
+        <div>
+          <label for="size">Pet Size Tier</label>
+          <div class="select-wrap">
+            <select id="size" name="size">
+              <?php foreach ($petSizes as $size): ?><option><?= escape_html($size) ?></option><?php endforeach; ?>
+            </select>
+          </div>
+        </div>
       </div>
       <button class="btn btn-green" type="submit">Check Available Suites &amp; Slots</button>
     </form>
@@ -64,7 +85,7 @@ render_hero(
   </div>
 </section>
 
-<section class="container">
+<section id="calendar" class="container">
   <div class="calendar-box">
     <div class="cal-title-wrap">
       <span class="cal-icon">📅</span>
@@ -85,5 +106,12 @@ render_hero(
     <?= render_photo('webcam', 'Live webcam view of a kitten playing on a cat tree') ?>
   </div>
 </section>
+
+<?php
+render_popup(
+    'unavailable', 'We Apologize!', 'sad', 'It seems that the reservation date is not available',
+    'Check availability', '#calendar', isset($_GET['unavailable']), url('pages/hotel/hotel.php#reserve')
+);
+?>
 
 <?php require PROJECT_ROOT . '/includes/layouts/site/footer.php'; ?>

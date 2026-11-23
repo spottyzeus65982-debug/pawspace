@@ -13,7 +13,7 @@ $showCart = $showCart ?? false;
 <footer class="footer">
   <div class="inner">
     <div>
-      <h4>PAW SPACE 🐾</h4>
+      <h4 class="logo">PAW SPACE <?= paw_icon() ?></h4>
       <p>Premier resort, boarding, and professional grooming designed with species-specific care for dogs and cats.</p>
     </div>
     <div>
@@ -45,5 +45,6 @@ $showCart = $showCart ?? false;
 </footer>
 
 <?php if ($showCart) { require PROJECT_ROOT . '/includes/components/cart.php'; } ?>
+<script src="<?= url('js/app.js') ?>" defer></script>
 </body>
 </html>
