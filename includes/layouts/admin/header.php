@@ -41,5 +41,4 @@ $adminMenu = [
       <input type="search" placeholder="Search" aria-label="Search">
       <span class="avatar"></span>
       <span class="username">Admin_name</span>
-    </div>  
-</body>
+    </div>

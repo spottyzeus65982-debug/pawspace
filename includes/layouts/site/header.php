@@ -29,11 +29,11 @@ $layout    = $layout ?? 'site';
 <body>
 <?php if ($layout === 'checkout'): ?>
   <header class="checkout-top">
-    <a class="logo" href="<?= url('index.php') ?>">PAW SPACE <?= paw_icon() ?></a> <small>Check Out</small>
+    <a href="<?= url('index.php') ?>">PAW SPACE 🐾</a> <small>Check Out</small>
   </header>
 <?php else: ?>
   <header class="nav">
-    <a class="logo" href="<?= url('index.php') ?>">PAW SPACE <?= paw_icon() ?></a>
+    <a class="logo" href="<?= url('index.php') ?>">PAW SPACE 🐾</a>
     <?php if (!empty($navLinks)): ?>
     <nav aria-label="Main menu">
       <?php foreach ($navLinks as [$label, $href]): ?>

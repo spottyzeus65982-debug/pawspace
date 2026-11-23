@@ -48,11 +48,10 @@ foreach ($cartItems as $item) {
   <section style="margin-top:2rem">
     <h3>Payment Method:</h3>
     <div class="grid cols-3" style="margin-top:.5rem;align-items:center">
-      <div class="checkout"><?= render_payment_select() ?></div>
-      <a class="btn btn-green" href="#ordered">Pay Now</a>
+      <div class="checkout"><select><option>Qris</option></select></div>
+      <a class="btn btn-green" href="#">Pay Now</a>
       <a class="btn btn-brown" href="<?= url('index.php') ?>">Continue Browsing</a>
     </div>
   </section>
 </main>
-<?php render_popup('ordered', 'You’ve placed an order', 'gift', 'Thank you for your purchase!', 'Back to main page', url('index.php')); ?>
 <?php require PROJECT_ROOT . '/includes/layouts/site/footer.php'; ?>

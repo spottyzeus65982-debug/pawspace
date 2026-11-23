@@ -27,7 +27,16 @@ render_hero(
 
 <section id="stylists" class="container narrow">
   <h2>Get to Know Our Stylists</h2>
-  <?= render_stylist_carousel($stylists, 'hover') ?>
+  <div class="grid cols-3 tall">
+    <?php foreach ($stylists as $stylist): ?>
+    <article class="stylist">
+      <?= render_photo($stylist['photo'], $stylist['name']) ?>
+      <h3><?= escape_html($stylist['name']) ?></h3>
+      <p><?= escape_html($stylist['role']) ?></p>
+      <p><?= escape_html($stylist['rating']) ?></p>
+    </article>
+    <?php endforeach; ?>
+  </div>
 </section>
 
 <section id="packages" class="container narrow">

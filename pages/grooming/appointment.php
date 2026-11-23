@@ -32,12 +32,21 @@ render_hero(
 
 <section class="container narrow">
   <h2>Pick a Stylist</h2>
-  <?= render_stylist_carousel($stylists, 'pick', 'appointment-form') ?>
+  <div class="grid cols-3">
+    <?php foreach ($stylists as $stylist): ?>
+    <article class="stylist">
+      <?= render_photo($stylist['photo'], $stylist['name']) ?>
+      <h3><?= escape_html($stylist['name']) ?></h3>
+      <p><?= escape_html($stylist['role']) ?></p>
+      <p><?= escape_html($stylist['rating']) ?></p>
+    </article>
+    <?php endforeach; ?>
+  </div>
 </section>
 
 <section class="container narrow">
   <h2>Set Time &amp; Date</h2>
-  <form id="appointment-form" action="<?= url('pages/grooming/checkout-grooming.php') ?>" method="get">
+  <form action="<?= url('pages/grooming/checkout-grooming.php') ?>" method="get">
     <input type="hidden" name="package" value="<?= $packageIndex ?>">
     <input type="hidden" name="date" value="2026-10-03">
     <div class="booking-layout">
