@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/core/bootstrap.php';
+require_once __DIR__ . '/includes/core/auth.php';
+require_login(); // the homepage is only shown after login; visitors go to login.php first
 $pageTitle = 'Home';
 $showCart  = true;
 $navLinks  = [
