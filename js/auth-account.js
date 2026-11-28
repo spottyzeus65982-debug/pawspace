@@ -84,25 +84,51 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
-  // Calendar: reminders on / off
+  // Calendar: reminders on / off (saved in the database through reminder-toggle.php)
+  var reminderBox = document.querySelector('[data-reminders]');
   var reminders = document.querySelectorAll('[data-reminder]');
+  var saveReminder = function (id, active) {
+    if (!reminderBox) { return Promise.resolve(true); }
+    var body = new FormData();
+    body.append('csrf', reminderBox.getAttribute('data-csrf'));
+    body.append('id', id);
+    body.append('active', active ? '1' : '0');
+    return fetch(reminderBox.getAttribute('data-endpoint'), { method: 'POST', body: body, credentials: 'same-origin' })
+      .then(function (response) { return response.json(); })
+      .then(function (data) { return !!data.ok; })
+      .catch(function () { return false; });
+  };
   var setReminder = function (item, off) {
     item.classList.toggle('is-off', off);
     item.querySelector('[data-reminder-toggle]').textContent = off ? 'enable' : 'disable';
   };
   reminders.forEach(function (item) {
     item.querySelector('[data-reminder-toggle]').addEventListener('click', function () {
-      setReminder(item, !item.classList.contains('is-off'));
+      var off = !item.classList.contains('is-off');
+      saveReminder(item.getAttribute('data-reminder-id'), !off).then(function (ok) {
+        if (ok) { setReminder(item, off); } else { alert('Could not save the reminder. Please try again.'); }
+      });
     });
   });
   var disableAll = document.querySelector('[data-reminders-disable-all]');
   if (disableAll) {
     disableAll.addEventListener('click', function () {
       var allOff = Array.prototype.every.call(reminders, function (r) { return r.classList.contains('is-off'); });
-      reminders.forEach(function (item) { setReminder(item, !allOff); });
-      disableAll.textContent = allOff ? 'disable all' : 'enable all';
+      saveReminder('all', allOff).then(function (ok) {
+        if (!ok) { alert('Could not save the reminders. Please try again.'); return; }
+        reminders.forEach(function (item) { setReminder(item, !allOff); });
+        disableAll.textContent = allOff ? 'disable all' : 'enable all';
+      });
     });
   }
+
+  // "see more": show the items that are hidden by default
+  document.querySelectorAll('[data-see-more]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      button.parentElement.classList.add('show-all');
+      button.hidden = true;
+    });
+  });
 
   // Calendar: preview filter + details
   var previewButtons = document.querySelectorAll('[data-preview-filter]');

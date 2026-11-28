@@ -1,8 +1,14 @@
 <?php
-/** Account Center - Purchase History (filter by status). */
+/** Account Center - Purchase History (from product_orders + products, filter by status). */
 $pageTitle     = 'Purchase History';
 $accountActive = 'history';
 require_once __DIR__ . '/../../includes/core/auth.php';
+require_once __DIR__ . '/../../includes/core/account-queries.php';
+require_login();
+
+$purchases     = account_purchases(current_user()['id']);
+$purchaseLimit = 3;
+
 require PROJECT_ROOT . '/includes/layouts/account/header.php';
 ?>
     <h1 class="acc-h1-sm">Purchase History</h1>
@@ -19,14 +25,15 @@ require PROJECT_ROOT . '/includes/layouts/account/header.php';
     </div>
 
     <div class="orders">
-      <?php foreach ($purchases as $order): ?>
-      <article class="order" data-status="<?= strtolower(escape_html($order['status'])) ?>">
+      <?php if (!$purchases): ?><p class="acc-empty">You have not bought anything yet.</p><?php endif; ?>
+      <?php foreach ($purchases as $index => $order): ?>
+      <article class="order<?= $index >= $purchaseLimit ? ' is-extra' : '' ?>" data-status="<?= strtolower(escape_html($order['status'])) ?>">
         <header>
           <span class="order-id"><?= account_icon('box') ?> <?= escape_html($order['date']) ?> <i></i> <em><?= escape_html($order['code']) ?></em></span>
           <span class="order-status"><?= escape_html($order['status']) ?></span>
         </header>
         <div class="order-body">
-          <img src="<?= url('images/' . $order['image']) ?>" alt="<?= escape_html($order['name']) ?>">
+          <?php if ($order['image'] !== ''): ?><img src="<?= url('images/' . $order['image']) ?>" alt="<?= escape_html($order['name']) ?>"><?php else: ?><span class="order-noimg"></span><?php endif; ?>
           <div>
             <span class="tag"><?= escape_html($order['category']) ?></span>
             <h3><?= escape_html($order['name']) ?></h3>
@@ -37,6 +44,6 @@ require PROJECT_ROOT . '/includes/layouts/account/header.php';
       </article>
       <?php endforeach; ?>
       <p class="orders-empty" hidden>No purchases with this status yet.</p>
-      <a class="acc-text-btn acc-more" href="#">See more</a>
+      <?php if (count($purchases) > $purchaseLimit): ?><button type="button" class="acc-text-btn acc-more" data-see-more>See more</button><?php endif; ?>
     </div>
 <?php require PROJECT_ROOT . '/includes/layouts/account/footer.php'; ?>

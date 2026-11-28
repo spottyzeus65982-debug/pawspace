@@ -229,3 +229,20 @@ body.account {
   .acc-grid { grid-template-columns: 1fr; }
   .order-body { grid-template-columns: 1fr; }
 }
+
+/* Database-driven lists: hidden extras ("see more"), empty messages */
+.is-extra { display: none; }
+.show-all .is-extra { display: block; }
+.show-all .rem.is-extra { display: grid; }
+.acc-empty { color: var(--brown); font-size: .85rem; margin: 12px 0; }
+button.acc-more { display: block; margin: 18px 0 0 auto; }
+.order-noimg { display: block; width: 116px; height: 132px; background: #fff; }
+
+/* Calendar table (pages.css is not loaded on Account Center pages, so it is styled here) */
+.acc-cal .calendar { width: 100%; max-width: none; margin: 0; border-collapse: collapse; table-layout: fixed; text-align: center; font-size: .9rem; }
+.acc-cal .calendar caption { display: table-caption; font-size: 1.3rem; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 2px solid var(--dark); }
+.cal-nav { display: flex; justify-content: center; align-items: center; gap: 28px; }
+.cal-nav a { font-size: 1.5rem; line-height: 1; padding: 0 8px; }
+.acc-cal .calendar th { font-weight: 700; padding: 14px 4px; }
+.acc-cal .calendar td { padding: 10px 4px; }
+.acc-cal .calendar .mute { color: var(--brown); opacity: 1; }

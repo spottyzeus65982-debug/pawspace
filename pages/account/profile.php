@@ -1,12 +1,12 @@
 <?php
-/** Account Center - Profile Settings (personal information + pet information). */
+/** Account Center - Profile Settings (personal information + pet information), saved in `users` and `pets`. */
 $pageTitle     = 'Profile Settings';
 $accountActive = 'profile';
 require_once __DIR__ . '/../../includes/core/auth.php';
 require_login();
 
-$user    = current_user();
-$errors  = [];
+$user     = current_user();
+$errors   = [];
 $maskDots = '**********';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -14,43 +14,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_valid()) {
         $errors[] = 'Your session expired. Please try again.';
     } elseif ($section === 'personal') {
-        $email = trim((string) ($_POST['email'] ?? ''));
+        $email    = trim((string) ($_POST['email'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
+        $newHash  = null;
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'Please enter a valid email address.';
-        } elseif (strcasecmp($email, $user['email']) !== 0 && auth_email_taken($email)) {
+        } elseif (auth_email_taken($email, $user['id'])) {
             $errors[] = 'That email is already registered.';
         }
         if ($password !== '' && $password !== $maskDots) {
             if (strlen($password) < 8) {
                 $errors[] = 'Password must be at least 8 characters.';
             } else {
-                $user['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
+                $newHash = password_hash($password, PASSWORD_DEFAULT);
             }
         }
         if (!$errors) {
-            $user['email']   = $email;
-            $user['phone']   = trim((string) ($_POST['phone'] ?? ''));
-            $user['address'] = trim((string) ($_POST['address'] ?? ''));
+            auth_update_user($user['id'], $email, trim((string) ($_POST['phone'] ?? '')), trim((string) ($_POST['address'] ?? '')), $newHash);
         }
     } elseif ($section === 'pet') {
-        $allergies = array_values(array_filter(array_map('trim', (array) ($_POST['allergies'] ?? [])), 'strlen'));
-        $user['pet'] = array_merge(auth_empty_pet(), $user['pet'] ?? [], [
-            'name'       => trim((string) ($_POST['pet_name'] ?? '')),
-            'birth_date' => trim((string) ($_POST['pet_birth_date'] ?? '')),
-            'type'       => in_array($_POST['pet_type'] ?? '', ['Cat', 'Dog'], true) ? $_POST['pet_type'] : 'Cat',
-            'size'       => trim((string) ($_POST['pet_size'] ?? '')),
-            'allergies'  => array_slice($allergies, 0, 20),
-        ]);
+        $petName  = trim((string) ($_POST['pet_name'] ?? ''));
+        $birthRaw = trim((string) ($_POST['pet_birth_date'] ?? ''));
+        $birth    = null;
+        if ($petName === '') {
+            $errors[] = 'Please enter your pet\'s name.';
+        }
+        if ($birthRaw !== '') {
+            $date      = DateTimeImmutable::createFromFormat('!m/d/Y', $birthRaw);
+            $dateInfo  = DateTimeImmutable::getLastErrors();
+            $validDate = $date && (!$dateInfo || ($dateInfo['warning_count'] === 0 && $dateInfo['error_count'] === 0));
+            if ($validDate) {
+                $birth = $date->format('Y-m-d');
+            } else {
+                $errors[] = 'Birth date must look like mm/dd/yyyy.';
+            }
+        }
+        if (!$errors) {
+            $allergies = array_values(array_filter(array_map('trim', (array) ($_POST['allergies'] ?? [])), 'strlen'));
+            auth_save_pet($user['id'], [
+                'id'         => $user['pet']['id'],
+                'name'       => $petName,
+                'birth_date' => $birth,
+                'type'       => in_array($_POST['pet_type'] ?? '', ['Cat', 'Dog'], true) ? $_POST['pet_type'] : 'Cat',
+                'size'       => trim((string) ($_POST['pet_size'] ?? '')),
+                'allergies'  => array_slice($allergies, 0, 20),
+            ]);
+        }
     }
     if (!$errors) {
-        auth_save_user($user);
         redirect_to('pages/account/profile.php?saved=1');
     }
 }
 
-$pet = array_merge(auth_empty_pet(), $user['pet'] ?? []);
+$pet   = $user['pet'];
 $sizes = ['Small (< 5kg)', 'Medium (5 - 15kg)', 'Large (> 15kg)'];
+if ($pet['size'] !== '' && !in_array($pet['size'], $sizes, true)) {
+    $sizes[] = $pet['size'];   // keep a size that was saved with different wording
+}
 
 require PROJECT_ROOT . '/includes/layouts/account/header.php';
 ?>
@@ -69,7 +89,7 @@ require PROJECT_ROOT . '/includes/layouts/account/header.php';
       <?= csrf_field() ?>
       <input type="hidden" name="section" value="personal">
       <div class="acc-avatar-wrap">
-        <?= account_avatar($user['avatar'] ?? '', 'Profile photo') ?>
+        <?= account_avatar($user['avatar'], 'Profile photo') ?>
         <button type="button" class="acc-avatar-edit" aria-label="Change profile photo"><?= account_icon('edit') ?></button>
       </div>
       <div class="acc-grid">
@@ -83,9 +103,9 @@ require PROJECT_ROOT . '/includes/layouts/account/header.php';
             <button type="button" class="eye" data-toggle-password aria-label="Show password"><?= account_icon('eye') ?></button>
           </span></label>
         <label class="acc-field"><span>Phone number</span>
-          <input type="tel" name="phone" value="<?= escape_html($user['phone'] ?? '') ?>" readonly data-editable></label>
+          <input type="tel" name="phone" value="<?= escape_html($user['phone']) ?>" readonly data-editable></label>
         <label class="acc-field"><span>Home address</span>
-          <input type="text" name="address" value="<?= escape_html($user['address'] ?? '') ?>" readonly data-editable></label>
+          <input type="text" name="address" value="<?= escape_html($user['address']) ?>" readonly data-editable></label>
       </div>
       <div class="acc-actions">
         <button type="button" class="acc-text-btn" data-edit-toggle>Edit Profile</button>
@@ -98,14 +118,14 @@ require PROJECT_ROOT . '/includes/layouts/account/header.php';
       <?= csrf_field() ?>
       <input type="hidden" name="section" value="pet">
       <div class="acc-avatar-wrap">
-        <?= account_avatar($pet['avatar'] ?? '', 'Pet photo') ?>
+        <?= account_avatar($pet['avatar'], 'Pet photo') ?>
         <button type="button" class="acc-avatar-edit" aria-label="Change pet photo"><?= account_icon('edit') ?></button>
       </div>
       <div class="acc-grid">
         <label class="acc-field"><span>Name</span>
           <input type="text" name="pet_name" value="<?= escape_html($pet['name']) ?>" readonly data-editable></label>
         <label class="acc-field"><span>Birth date</span>
-          <input type="text" name="pet_birth_date" value="<?= escape_html($pet['birth_date']) ?>" placeholder="dd/mm/yyyy" readonly data-editable></label>
+          <input type="text" name="pet_birth_date" value="<?= escape_html($pet['birth_date']) ?>" placeholder="mm/dd/yyyy" readonly data-editable></label>
         <label class="acc-field"><span>Pet type</span>
           <span class="select-wrap">
             <select name="pet_type" disabled data-editable>

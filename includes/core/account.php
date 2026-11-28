@@ -1,8 +1,6 @@
 <?php
 /**
- * Account Center icons and sample data (NEW file).
- * The arrays below are sample data in the same style as core/data.php:
- * replace them with database query results later, the pages keep working.
+ * Account Center icons, avatar and menu (NEW file). Page data comes from core/account-queries.php.
  */
 
 /** Inline line icons used by the login and Account Center pages. */
@@ -44,29 +42,4 @@ $accountMenu = [
     'profile'  => ['Profile',          'user',     'pages/account/profile.php'],
     'calendar' => ['Calendar',         'calendar', 'pages/account/calendar.php'],
     'history'  => ['Purchase history', 'receipt',  'pages/account/purchase-history.php'],
-];
-
-/** Calendar page: numbers at the top right. */
-$calendarStats = ['appointments' => 3, 'bookings' => 2];
-
-/** Calendar page: "Pending reminder" list. */
-$reminders = [
-    ['date' => 'Saturday, 2 January 2026',  'time' => '11:00 AM'],
-    ['date' => 'Thursday, 14 January 2026', 'time' => '05:00 PM'],
-    ['date' => 'Friday, 3 April 2026',      'time' => '02:00 PM'],
-];
-
-/** Calendar page: "Preview" list. type = appointment | booking. */
-$calendarPreview = [
-    ['type' => 'appointment', 'date' => 'Saturday, 2 January 2026',  'time' => '01:00 PM - 02:00 PM', 'detail' => 'Paw Grooms appointment'],
-    ['type' => 'booking',     'date' => 'Thursday, 14 January 2026', 'time' => '01/14/26 - 01/18/26',  'detail' => 'Paw Hotel booking'],
-    ['type' => 'appointment', 'date' => 'Friday, 3 April 2026',      'time' => '04:00 PM - 05:00 PM', 'detail' => 'Paw Grooms appointment'],
-    ['type' => 'booking',     'date' => 'Saturday, 2 October 2026',  'time' => '10/2/26 - 10/6/26',   'detail' => 'Paw Hotel booking'],
-];
-
-/** Purchase history. status = Pending | Shipped | Completed. */
-$purchases = [
-    ['date' => '7 Apr 2026',  'code' => '#198-APC', 'status' => 'Shipped',   'image' => 'purchase-1.jpg', 'category' => 'Cat Wet Recipe', 'name' => 'Grain & Green Pea Pate Recipe 3 oz',  'quantity' => 1, 'total' => 70000],
-    ['date' => '29 Feb 2026', 'code' => '#222-APC', 'status' => 'Completed', 'image' => 'purchase-2.jpg', 'category' => 'Cat Dry Recipe', 'name' => 'Grain Free Chicken & Green Pea Formula', 'quantity' => 1, 'total' => 150000],
-    ['date' => '1 Jan 2026',  'code' => '#025-APC', 'status' => 'Completed', 'image' => 'purchase-3.jpg', 'category' => 'Cat Dry Recipe', 'name' => 'Grain Free Green Pea & Duck Cat Food',  'quantity' => 1, 'total' => 154000],
 ];

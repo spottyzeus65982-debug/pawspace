@@ -1,101 +1,153 @@
 <?php
 /**
- * Login / sign-up helpers (NEW file - nothing existing was changed for this).
- *
- * Accounts are kept in storage/users.json so sign up really works without a database.
- * When a database is available, only auth_load_users() and auth_save_user() need to be replaced.
- * Demo account that always exists:  username Stella  |  email Stella_Marine@gmail.com  |  password paw12345
+ * Login / sign-up helpers, backed by the MySQL tables `users` and `pets` (NEW file).
+ * Every function returns the same array shape the pages already use:
+ *   ['id', 'username', 'email', 'address', 'phone', 'password_hash', 'avatar', 'pet' => [...]]
+ * Needs includes/core/db-config.php to be set up (check with db-test.php).
  */
 require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/account.php';
+require_once __DIR__ . '/database.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-const AUTH_USERS_FILE = PROJECT_ROOT . '/storage/users.json';
-
-/** Demo account (matches the Account Center design). */
-function auth_seed_user(): array
+/** Photo file name from the database, or '' when it is only the placeholder (then a paw icon is shown). */
+function auth_photo_file($value, string $placeholder): string
 {
-    return [
-        'username'      => 'Stella',
-        'email'         => 'Stella_Marine@gmail.com',
-        'address'       => 'Jl.Redroad Komp.Dior No.8B',
-        'phone'         => '0877-3456-0011',
-        'password_hash' => password_hash('paw12345', PASSWORD_BCRYPT, ['cost' => 4]),
-        'avatar'        => 'profile-user.jpg',
-        'pet'           => [
-            'name'       => 'Winny',
-            'birth_date' => '02/10/2023',
-            'type'       => 'Cat',
-            'size'       => 'Small (< 5kg)',
-            'allergies'  => ['Nuts', 'Alcohol wipes'],
-            'avatar'     => 'profile-pet.jpg',
-        ],
-    ];
+    $value = trim((string) $value);
+    return ($value === '' || $value === $placeholder) ? '' : $value;
 }
 
-/** Empty pet record for new accounts. */
+/** Empty pet record (used when the account has no pet yet). */
 function auth_empty_pet(): array
 {
-    return ['name' => '', 'birth_date' => '', 'type' => 'Cat', 'size' => 'Small (< 5kg)', 'allergies' => [], 'avatar' => ''];
+    return ['id' => 0, 'name' => '', 'birth_date' => '', 'type' => 'Cat', 'size' => 'Small (< 5kg)', 'allergies' => [], 'avatar' => ''];
 }
 
-/** All accounts keyed by lower-case username (demo account + storage/users.json). */
-function auth_load_users(): array
+/** Turn a `users` row (+ the first row of `pets`) into the array used by the pages. */
+function auth_format_user(array $row): array
 {
-    static $seed = null;
-    $seed = $seed ?? auth_seed_user();   // hashed once per request
-    $users = [strtolower($seed['username']) => $seed];
-    if (is_file(AUTH_USERS_FILE)) {
-        $stored = json_decode((string) file_get_contents(AUTH_USERS_FILE), true);
-        if (is_array($stored)) {
-            $users = $stored + $users;   // '+' keeps numeric usernames as keys
-        }
+    $pet = auth_empty_pet();
+    $statement = db()->prepare('SELECT * FROM pets WHERE user_id = ? ORDER BY id LIMIT 1');
+    $statement->execute([(int) $row['id']]);
+    if ($petRow = $statement->fetch()) {
+        $birth     = !empty($petRow['birth_date']) ? DateTimeImmutable::createFromFormat('!Y-m-d', $petRow['birth_date']) : false;
+        $allergies = json_decode((string) ($petRow['allergies'] ?? ''), true);
+        $pet = [
+            'id'         => (int) $petRow['id'],
+            'name'       => (string) $petRow['name'],
+            'birth_date' => $birth ? $birth->format('m/d/Y') : '',
+            'type'       => ucfirst((string) $petRow['pet_type']),
+            'size'       => (string) ($petRow['size_category'] ?? ''),
+            'allergies'  => is_array($allergies) ? array_values($allergies) : [],
+            'avatar'     => auth_photo_file($petRow['photo_url'] ?? '', 'default_pet.png'),
+        ];
     }
-    return $users;
-}
-
-/** Create or update one account in storage/users.json. */
-function auth_save_user(array $user): bool
-{
-    $directory = dirname(AUTH_USERS_FILE);
-    if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
-        return false;
-    }
-    if (!is_file($directory . '/.htaccess')) {
-        file_put_contents($directory . '/.htaccess', "Require all denied\n");
-    }
-    $stored = is_file(AUTH_USERS_FILE) ? json_decode((string) file_get_contents(AUTH_USERS_FILE), true) : [];
-    $stored = is_array($stored) ? $stored : [];
-    $stored[strtolower($user['username'])] = $user;
-    return file_put_contents(AUTH_USERS_FILE, json_encode($stored, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX) !== false;
+    return [
+        'id'            => (int) $row['id'],
+        'username'      => (string) $row['username'],
+        'email'         => (string) $row['email'],
+        'address'       => (string) ($row['home_address'] ?? ''),
+        'phone'         => (string) ($row['phone_number'] ?? ''),
+        'password_hash' => (string) $row['password'],
+        'avatar'        => auth_photo_file($row['avatar_url'] ?? '', 'default_user.png'),
+        'pet'           => $pet,
+    ];
 }
 
 function auth_find_by_username(string $username): ?array
 {
-    return auth_load_users()[strtolower(trim($username))] ?? null;
+    $statement = db()->prepare('SELECT * FROM users WHERE username = ? LIMIT 1');
+    $statement->execute([trim($username)]);
+    $row = $statement->fetch();
+    return $row ? auth_format_user($row) : null;
 }
 
-function auth_email_taken(string $email): bool
+function auth_find_by_id(int $id): ?array
 {
-    foreach (auth_load_users() as $user) {
-        if (strcasecmp($user['email'], $email) === 0) {
-            return true;
+    $statement = db()->prepare('SELECT * FROM users WHERE id = ? LIMIT 1');
+    $statement->execute([$id]);
+    $row = $statement->fetch();
+    return $row ? auth_format_user($row) : null;
+}
+
+/** True when another account already uses this email ($exceptUserId = the account being edited). */
+function auth_email_taken(string $email, int $exceptUserId = 0): bool
+{
+    $statement = db()->prepare('SELECT COUNT(*) FROM users WHERE email = ? AND id <> ?');
+    $statement->execute([$email, $exceptUserId]);
+    return (int) $statement->fetchColumn() > 0;
+}
+
+/** Insert a new client account. Returns the new user id, or 0 when the email already exists. */
+function auth_create_user(string $username, string $email, string $address, string $passwordHash): int
+{
+    try {
+        $statement = db()->prepare('INSERT INTO users (username, email, password, home_address) VALUES (?, ?, ?, ?)');
+        $statement->execute([$username, $email, $passwordHash, $address]);
+        return (int) db()->lastInsertId();
+    } catch (PDOException $exception) {
+        if ($exception->getCode() === '23000') {   // duplicate email (unique key)
+            return 0;
         }
+        throw $exception;
     }
-    return false;
 }
 
-function is_logged_in(): bool
+/** Save the "Personal Information" form. $passwordHash = null keeps the old password. */
+function auth_update_user(int $id, string $email, string $phone, string $address, ?string $passwordHash): void
 {
-    return !empty($_SESSION['auth_user']) && auth_find_by_username($_SESSION['auth_user']) !== null;
+    $sql    = 'UPDATE users SET email = ?, phone_number = ?, home_address = ?';
+    $values = [$email, $phone === '' ? null : $phone, $address];
+    if ($passwordHash !== null) {
+        $sql     .= ', password = ?';
+        $values[] = $passwordHash;
+    }
+    $values[] = $id;
+    db()->prepare($sql . ' WHERE id = ?')->execute($values);
+}
+
+/**
+ * Save the "Pet Information" form: updates the pet when it exists, otherwise adds it.
+ * $pet = ['id', 'name', 'birth_date' (Y-m-d or null), 'type' (Cat|Dog), 'size', 'allergies' (array)]
+ */
+function auth_save_pet(int $userId, array $pet): void
+{
+    $values = [
+        $pet['name'],
+        $pet['birth_date'],
+        strtolower($pet['type']) === 'dog' ? 'dog' : 'cat',
+        $pet['size'] === '' ? null : $pet['size'],
+        json_encode(array_values($pet['allergies']), JSON_UNESCAPED_UNICODE),
+    ];
+    if (!empty($pet['id'])) {
+        $values[] = (int) $pet['id'];
+        $values[] = $userId;
+        db()->prepare('UPDATE pets SET name = ?, birth_date = ?, pet_type = ?, size_category = ?, allergies = ? WHERE id = ? AND user_id = ?')->execute($values);
+    } else {
+        array_unshift($values, $userId);
+        db()->prepare('INSERT INTO pets (user_id, name, birth_date, pet_type, size_category, allergies) VALUES (?, ?, ?, ?, ?, ?)')->execute($values);
+    }
 }
 
 function current_user(): ?array
 {
-    return is_logged_in() ? auth_find_by_username($_SESSION['auth_user']) : null;
+    static $cache = [];
+    $id = (int) ($_SESSION['auth_user_id'] ?? 0);
+    if ($id === 0) {
+        return null;
+    }
+    if (!array_key_exists($id, $cache)) {
+        $cache[$id] = auth_find_by_id($id);
+    }
+    return $cache[$id];
+}
+
+function is_logged_in(): bool
+{
+    return current_user() !== null;
 }
 
 function redirect_to(string $path): void
@@ -115,7 +167,7 @@ function require_login(): void
 function login_user(array $user, bool $remember = false): void
 {
     session_regenerate_id(true);
-    $_SESSION['auth_user'] = $user['username'];
+    $_SESSION['auth_user_id'] = (int) $user['id'];
     if ($remember) {
         setcookie(session_name(), session_id(), time() + 60 * 60 * 24 * 30, '/', '', false, true);
     }

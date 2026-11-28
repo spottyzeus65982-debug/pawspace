@@ -40,19 +40,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errors) {
-        $saved = auth_save_user([
-            'username'      => $old['username'],
-            'email'         => $old['email'],
-            'address'       => $old['address'],
-            'phone'         => '',
-            'password_hash' => password_hash($password, PASSWORD_DEFAULT),
-            'avatar'        => '',
-            'pet'           => auth_empty_pet(),
-        ]);
-        if ($saved) {
+        $newId = auth_create_user($old['username'], $old['email'], $old['address'], password_hash($password, PASSWORD_DEFAULT));
+        if ($newId > 0) {
             redirect_to('login.php?registered=1');
         }
-        $errors[] = 'Could not save your account. Please try again.';
+        $errors[] = 'That email is already registered.';
     }
 }
 
