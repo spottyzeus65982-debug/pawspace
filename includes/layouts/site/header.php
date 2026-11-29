@@ -10,6 +10,7 @@
  * They are closed by layouts/site/footer.php.
  */
 require_once __DIR__ . '/../../core/bootstrap.php';
+require_once __DIR__ . '/../../core/auth.php';   // to show the name of the logged-in account
 
 $pageTitle = $pageTitle ?? 'Paw Space';
 $navLinks  = $navLinks ?? [];
@@ -43,8 +44,16 @@ $layout    = $layout ?? 'site';
     <?php endif; ?>
     <div class="user">
       <?php if ($showCart): ?><a class="cart-link" href="#cart" aria-label="Cart">🛒</a><?php endif; ?>
+      <?php $navUser = is_logged_in() ? current_user() : null; ?>
+      <?php if ($navUser): ?>
+      <a href="<?= url('pages/account/profile.php') ?>" title="Account Center" style="display:contents;color:inherit;text-decoration:none">
+        <span class="avatar"<?= $navUser['avatar'] !== '' ? ' style="background:#fff url(\'' . escape_html(url('images/' . $navUser['avatar'])) . '\') center / cover no-repeat"' : '' ?>></span>
+        <span class="username"><?= escape_html($navUser['username']) ?></span>
+      </a>
+      <?php else: ?>
       <span class="avatar"></span>
       <span class="username">Username</span>
+      <?php endif; ?>
     </div>
   </header>
   <main>

@@ -4,7 +4,7 @@ $pageTitle = 'Login';
 require_once __DIR__ . '/includes/core/auth.php';
 
 if (is_logged_in()) {
-    redirect_to('index.php');
+    redirect_to(auth_home_path(current_user()));
 }
 
 $error    = '';
@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Username, email or password is incorrect.';
     } else {
         login_user($user, !empty($_POST['remember']));
-        redirect_to('index.php');
+        redirect_to(auth_home_path($user));
     }
 }
 

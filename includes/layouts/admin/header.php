@@ -8,6 +8,7 @@
  * They are closed by layouts/admin/footer.php.
  */
 require_once __DIR__ . '/../../core/bootstrap.php';
+require_once __DIR__ . '/../../core/auth.php';
 
 $pageTitle   = $pageTitle ?? 'Admin';
 $adminActive = $adminActive ?? '';
@@ -34,12 +35,13 @@ $adminMenu = [
       <?php foreach ($adminMenu as $key => [$label, $path]): ?>
       <a class="<?= $key === $adminActive ? 'active' : '' ?>" href="<?= url($path) ?>"><?= escape_html($label) ?></a>
       <?php endforeach; ?>
+      <a href="<?= url('logout.php') ?>">⎋ Log out</a>
     </nav>
   </aside>
   <main class="admin-main">
     <div class="admin-top">
       <input type="search" placeholder="Search" aria-label="Search">
       <span class="avatar"></span>
-      <span class="username">Admin_name</span>
+      <span class="username"><?= escape_html((is_logged_in() ? current_user()['username'] : '') ?: 'Admin') ?></span>
     </div>  
 </body>

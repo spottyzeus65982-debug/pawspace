@@ -52,6 +52,7 @@ function auth_format_user(array $row): array
         'address'       => (string) ($row['home_address'] ?? ''),
         'phone'         => (string) ($row['phone_number'] ?? ''),
         'password_hash' => (string) $row['password'],
+        'role'          => (string) ($row['role'] ?? 'client'),
         'avatar'        => auth_photo_file($row['avatar_url'] ?? '', 'default_user.png'),
         'pet'           => $pet,
     ];
@@ -162,6 +163,22 @@ function require_login(): void
     if (!is_logged_in()) {
         redirect_to('login.php');
     }
+}
+
+/** For the admin pages: only accounts whose `role` is admin in the users table may enter. */
+function require_admin(): void
+{
+    require_login();
+    if (current_user()['role'] !== 'admin') {
+        http_response_code(403);
+        exit('Admin only.');
+    }
+}
+
+/** Where an account lands after login: admins in the admin area, everybody else on the homepage. */
+function auth_home_path(array $user): string
+{
+    return ($user['role'] ?? 'client') === 'admin' ? 'admin/hotel-booking.php' : 'index.php';
 }
 
 function login_user(array $user, bool $remember = false): void

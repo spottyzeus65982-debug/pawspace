@@ -60,6 +60,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Your session expired. Please try again.';
     } elseif (!$validDates) {
         $errors[] = 'Please choose your check-in and check-out dates first.';
+    } elseif ($checkInDate < new DateTimeImmutable('today')) {
+        $errors[] = 'Please choose a check-in date from today onward.';
     } elseif (empty($room['id'])) {
         $errors[] = 'The hotel rooms are not in the database yet. Open db-seed-catalog.php once.';
     }

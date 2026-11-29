@@ -85,6 +85,24 @@ function paw_load_catalog(): array
     } catch (Throwable $exception) {
         // Database not reachable / table missing: keep whatever was loaded, the rest stays sample data.
     }
+    // Homepage products (needs the products.featured column that db-seed-products.php creates)
+    try {
+        $rows = db()->query('SELECT * FROM products WHERE featured = 1 AND stock > 0 ORDER BY id LIMIT 4')->fetchAll();
+        if ($rows) {
+            $catalog['products'] = [];
+            foreach ($rows as $row) {
+                $catalog['products'][] = [
+                    'id'     => (int) $row['id'],
+                    'image'  => (string) $row['image_url'],
+                    'name'   => $row['name'],
+                    'price'  => (int) round((float) $row['price']),
+                    'rating' => 5,
+                ];
+            }
+        }
+    } catch (Throwable $exception) {
+        // column or table missing: the sample products stay
+    }
     return $catalog;
 }
 

@@ -42,8 +42,17 @@ document.addEventListener('DOMContentLoaded', function () {
     update();
   });
 
-  // Cart panel: type filter, quantity, delete
+  // Cart panel: type filter, quantity, delete (quantity and delete are saved in the database)
   var cart = document.getElementById('cart');
+  var cartSend = function (data) {
+    if (!cart || !cart.getAttribute('data-endpoint')) { return Promise.resolve(null); }
+    var body = new FormData();
+    body.append('csrf', cart.getAttribute('data-csrf'));
+    Object.keys(data).forEach(function (key) { body.append(key, data[key]); });
+    return fetch(cart.getAttribute('data-endpoint'), { method: 'POST', body: body, credentials: 'same-origin' })
+      .then(function (response) { return response.json(); })
+      .catch(function () { return null; });
+  };
   if (cart) {
     var items = function () { return Array.prototype.slice.call(cart.querySelectorAll('.cart-item')); };
     var refresh = function () {
@@ -67,14 +76,28 @@ document.addEventListener('DOMContentLoaded', function () {
       if (qty) {
         var value = qty.parentNode.querySelector('[data-cart-qty-value]');
         value.textContent = Math.max(1, parseInt(value.textContent, 10) + parseInt(qty.getAttribute('data-cart-qty'), 10));
+        cartSend({ action: 'qty', cart: qty.closest('.cart-item').getAttribute('data-cart-id'), quantity: value.textContent });
         return;
       }
       if (e.target.closest('[data-cart-remove]')) {
-        e.target.closest('.cart-item').remove();
+        var line = e.target.closest('.cart-item');
+        cartSend({ action: 'remove', cart: line.getAttribute('data-cart-id') });
+        line.remove();
         refresh();
       }
     });
   }
+
+  // Homepage "Add to Cart": saves the product in the cart, then reloads with the "Added To Cart" popup
+  document.querySelectorAll('[data-add-to-cart]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var product = button.getAttribute('data-add-to-cart');
+      if (product === '0') { location.hash = 'added'; return; }   // sample product without a database id
+      cartSend({ action: 'add', product: product }).then(function (data) {
+        if (data && data.ok) { location.hash = 'added'; location.reload(); } else { alert('Could not add the product. Please try again.'); }
+      });
+    });
+  });
 
   // Number of pets stepper
   document.querySelectorAll('.stepper').forEach(function (box) {

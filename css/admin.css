@@ -124,3 +124,30 @@ table.table {
     grid-template-columns: 1fr;
   }
 }
+
+/* Tables from the database: columns size to their content (no more overlapping text);
+   a wide table (hotel has 11 columns) scrolls sideways inside .admin-main. */
+table.table {
+  table-layout: auto;
+  width: 100%;
+  min-width: 900px;
+  height: auto;
+}
+
+.table th,
+.table td {
+  padding: 10px 12px;
+  vertical-align: top;
+}
+
+.table td {
+  overflow-wrap: break-word;
+}
+
+.table td.actions-cell {
+  white-space: nowrap;
+}
+
+.table tbody tr {
+  height: 56px;
+}

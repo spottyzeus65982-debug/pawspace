@@ -40,6 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Your session expired. Please try again.';
     } elseif (!$validStart) {
         $errors[] = 'Please choose an appointment date and time first.';
+    } elseif ($start < new DateTimeImmutable('today')) {
+        $errors[] = 'Please choose a date from today onward.';
     } elseif (empty($package['id'])) {
         $errors[] = 'The grooming packages are not in the database yet. Open db-seed-catalog.php once.';
     }

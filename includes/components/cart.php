@@ -3,9 +3,12 @@
  * "My Cart" side panel (opened through #cart, slides in from the right as in the Figma design).
  * Data comes from $cartItems in core/data.php. Type tabs, quantity and delete work through js/app.js.
  */
+require_once __DIR__ . '/../core/auth.php';
+require_once __DIR__ . '/../core/cart.php';
+$cartItems      = is_logged_in() ? cart_items(current_user()['id']) : [];
 $cartTotalItems = count($cartItems);
 ?>
-<aside id="cart" class="cart" aria-label="My Cart">
+<aside id="cart" class="cart" aria-label="My Cart" data-csrf="<?= escape_html(csrf_token()) ?>" data-endpoint="<?= escape_html(url('pages/products/cart-action.php')) ?>">
   <a class="cart-backdrop" href="#close" aria-label="Close cart"></a>
   <div class="cart-panel">
     <header>My Cart <small>| <span data-cart-count><?= $cartTotalItems ?></span> items</small></header>
@@ -19,7 +22,7 @@ $cartTotalItems = count($cartItems);
     <div class="cart-list">
       <?php foreach ($cartItems as $item): ?>
       <?php $itemPet = stripos($item['category'], 'cat') !== false ? 'cat' : 'dog'; ?>
-      <div class="cart-item" data-pet="<?= $itemPet ?>">
+      <div class="cart-item" data-pet="<?= $itemPet ?>" data-cart-id="<?= (int) $item['cart_id'] ?>">
         <label class="cart-select"><input type="checkbox" aria-label="Select <?= escape_html($item['name']) ?>"><span></span></label>
         <img src="<?= url('images/' . $item['image']) ?>" alt="<?= escape_html($item['name']) ?>">
         <div class="cart-info">

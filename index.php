@@ -55,7 +55,7 @@ render_hero(
       <img src="<?= url('images/' . $product['image']) ?>" alt="<?= escape_html($product['name']) ?>">
       <h3><?= escape_html($product['name']) ?></h3>
       <div class="price"><span><?= format_rupiah($product['price']) ?></span><span>★ <?= (int) $product['rating'] ?></span></div>
-      <a class="btn btn-green" href="#added">Add to Cart</a>
+      <button class="btn btn-green" type="button" data-add-to-cart="<?= (int) ($product['id'] ?? 0) ?>">Add to Cart</button>
     </article>
     <?php endforeach; ?>
   </div>
