@@ -23,19 +23,20 @@ document.addEventListener('DOMContentLoaded', function () {
     var toggle = form.querySelector('[data-edit-toggle]');
     var save = form.querySelector('.acc-save');
     var editing = false;
-    var setEditing = function (on) {
+    var setEditing = function (on, quiet) {
       editing = on;
       form.querySelectorAll('[data-editable]').forEach(function (field) {
         if (field.tagName === 'SELECT') { field.disabled = !on; } else { field.readOnly = !on; }
       });
       if (save) { save.hidden = !on; }
       if (toggle) { toggle.hidden = on; }
-      if (on) {
+      if (on && !quiet) {
         var first = form.querySelector('[data-editable]:not([disabled])');
         if (first && first.tagName !== 'SELECT') { first.focus(); }
       }
     };
     if (toggle) { toggle.addEventListener('click', function () { setEditing(true); }); }
+    if (form.hasAttribute('data-edit-auto')) { setEditing(true, true); }   // new account without a pet: open unlocked
 
     // Allergy tags
     var tags = form.querySelector('[data-tags]');

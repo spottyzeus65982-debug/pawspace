@@ -11,6 +11,8 @@ foreach ($cartItems as $item) {
     $total += $item['price'] * $item['quantity'];
 }
 
+$payment = in_array($_POST['payment'] ?? '', payment_methods(), true) ? $_POST['payment'] : 'Qris';
+
 $errors = [];
 $done   = isset($_GET['done']);
 
@@ -27,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->beginTransaction();
             $addOrder = $pdo->prepare(
                 'INSERT INTO product_orders (order_code, user_id, product_id, quantity, subtotal, tax, total_amount, payment_method, status, order_date)
-                 VALUES (?, ?, ?, ?, ?, 0, ?, \'Qris\', \'pending\', CURDATE())'
+                 VALUES (?, ?, ?, ?, ?, 0, ?, ?, \'pending\', CURDATE())'
             );
             $addItem  = $pdo->prepare('INSERT INTO product_order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)');
             $addStock = $pdo->prepare('UPDATE products SET stock = GREATEST(stock - ?, 0) WHERE id = ?');
@@ -36,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 for ($attempt = 0; ; $attempt++) {   // order codes look like #198-APC and must be unique
                     $code = '#' . random_int(100, 999) . '-APC';
                     try {
-                        $addOrder->execute([$code, $user['id'], $item['product_id'], $item['quantity'], $lineTotal, $lineTotal]);
+                        $addOrder->execute([$code, $user['id'], $item['product_id'], $item['quantity'], $lineTotal, $lineTotal, $payment]);
                         break;
                     } catch (PDOException $exception) {
                         if ($exception->getCode() !== '23000' || $attempt >= 20) {
@@ -111,7 +113,7 @@ require PROJECT_ROOT . '/includes/layouts/site/header.php';
     <?= csrf_field() ?>
     <h3>Payment Method:</h3>
     <div class="grid cols-3" style="margin-top:.5rem;align-items:center">
-      <div class="checkout"><?= render_payment_select() ?></div>
+      <div class="checkout"><?= render_payment_select('', $payment) ?></div>
       <?php if (!$cartItems): ?>
       <span class="btn btn-green" style="opacity:.5">Pay Now</span>
       <?php elseif ($done): ?>

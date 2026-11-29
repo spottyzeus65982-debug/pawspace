@@ -114,7 +114,8 @@ require PROJECT_ROOT . '/includes/layouts/account/header.php';
     </form>
 
     <h2>Pet Information</h2>
-    <form class="acc-card" method="post" action="<?= url('pages/account/profile.php') ?>" data-edit-form>
+    <?php // An account without a pet yet opens this form unlocked, so it can be filled in straight away. ?>
+    <form class="acc-card" method="post" action="<?= url('pages/account/profile.php') ?>" data-edit-form<?= $pet['id'] ? '' : ' data-edit-auto' ?>>
       <?= csrf_field() ?>
       <input type="hidden" name="section" value="pet">
       <div class="acc-avatar-wrap">

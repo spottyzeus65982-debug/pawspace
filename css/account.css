@@ -246,3 +246,20 @@ button.acc-more { display: block; margin: 18px 0 0 auto; }
 .acc-cal .calendar th { font-weight: 700; padding: 14px 4px; }
 .acc-cal .calendar td { padding: 10px 4px; }
 .acc-cal .calendar .mute { color: var(--brown); opacity: 1; }
+
+/* Password eye button inside the field (these base rules only lived in auth.css before) */
+.acc-icon { width: 22px; height: 22px; display: inline-block; }
+.input-icon { position: relative; display: block; }
+.eye {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--brown);
+  cursor: pointer;
+}

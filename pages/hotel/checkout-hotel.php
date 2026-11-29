@@ -5,6 +5,7 @@ require_login();   // a reservation belongs to an account
 
 // Values from the form on the Paw Hotel page (check_in, check_out, pet, service); the same values come back when posted.
 $in          = array_merge($_GET, $_POST);
+$payment     = in_array($in['payment'] ?? '', payment_methods(), true) ? $in['payment'] : 'Qris';
 $checkInIso  = (string) ($in['check_in'] ?? '');
 $checkOutIso = (string) ($in['check_out'] ?? '');
 
@@ -86,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $serviceFee,
                 $taxes,
                 $total,
-                'Qris',
+                $payment,
             ]);
             $bookingId = (int) $pdo->lastInsertId();
 
@@ -163,7 +164,7 @@ require PROJECT_ROOT . '/includes/layouts/site/header.php';
         <?php endforeach; ?>
         <div class="total"><span>Total:</span><strong id="total-amount" data-nights="<?= (int) $nights ?>" data-fixed="<?= (int) ($serviceFee + $taxes) ?>"><?= format_rupiah($total) ?></strong></div>
         <h3 style="margin-top:1.5rem">Payment Method:</h3>
-        <?= render_payment_select() ?>
+        <?= render_payment_select('booking-form', $payment) ?>
       </aside>
       <div class="checkout-actions">
         <?php if ($done): ?>

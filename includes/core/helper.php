@@ -231,10 +231,44 @@ function render_stylist_carousel(array $stylists, string $mode = 'hover', string
 }
 
 /** Payment method select with the green QR box from the Figma design. */
-function render_payment_select(): string
+/** Payment methods offered at every checkout. */
+function payment_methods(): array
 {
-    return '<div class="pay-select"><span class="pay-icon">' . ui_icon('qr') . '</span>'
-        . '<select name="payment" aria-label="Payment method"><option>Qris</option></select></div>';
+    return ['Qris', 'Bank Transfer', 'E-Wallet', 'Credit/Debit Card', 'Cash'];
+}
+
+/** Small line icon for a payment method (green tile in the dropdown). */
+function payment_icon(string $method): string
+{
+    $paths = [
+        'Qris'              => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/>',
+        'Bank Transfer'     => '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+        'E-Wallet'          => '<path d="M4 7a2 2 0 0 1 2-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 13.5h2"/>',
+        'Credit/Debit Card' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
+        'Cash'              => '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/>',
+    ];
+    return '<span class="pay-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . ($paths[$method] ?? '') . '</svg></span>';
+}
+
+/**
+ * Payment method dropdown (Qris, Bank Transfer, E-Wallet, Credit/Debit Card, Cash).
+ *   $formId   id of the <form> that must receive the choice when this control sits outside it ('' = inside the form)
+ *   $selected method shown first
+ * The chosen method is sent as the field "payment"; js/app.js opens and closes the list.
+ */
+function render_payment_select(string $formId = '', string $selected = 'Qris'): string
+{
+    $selected = in_array($selected, payment_methods(), true) ? $selected : 'Qris';
+    $html  = '<div class="pay-select pay-menu" data-pay-menu>';
+    $html .= '<input type="hidden" name="payment" value="' . escape_html($selected) . '"' . ($formId !== '' ? ' form="' . escape_html($formId) . '"' : '') . '>';
+    $html .= '<button type="button" class="pay-row pay-current" aria-haspopup="listbox" aria-expanded="false" aria-label="Payment method">'
+        . payment_icon($selected) . '<span class="pay-label">' . escape_html($selected) . '</span></button>';
+    $html .= '<ul class="pay-options" role="listbox" hidden>';
+    foreach (payment_methods() as $method) {
+        $html .= '<li><button type="button" class="pay-row" role="option" data-pay-value="' . escape_html($method) . '">'
+            . payment_icon($method) . '<span>' . escape_html($method) . '</span></button></li>';
+    }
+    return $html . '</ul></div>';
 }
 
 /** True when every night from $checkIn up to (not including) $checkOut is free. Dates are 'YYYY-MM-DD'. */

@@ -5,6 +5,7 @@ require_login();   // a booking belongs to an account
 
 // Data from the Appointment page (package, stylist, date, time); the same values come back when the form is posted.
 $in           = array_merge($_GET, $_POST);
+$payment      = in_array($in['payment'] ?? '', payment_methods(), true) ? $in['payment'] : 'Qris';
 $packageIndex = isset($packages[(int) ($in['package'] ?? 0)]) ? (int) ($in['package'] ?? 0) : 0;
 $package      = $packages[$packageIndex];
 $stylistIndex = isset($stylists[(int) ($in['stylist'] ?? 0)]) ? (int) ($in['stylist'] ?? 0) : 0;
@@ -66,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $start->format('H:i:s'),
                 $end->format('H:i:s'),
                 $total,
-                'Qris',
+                $payment,
             ]);
             $bookingId = (int) $pdo->lastInsertId();
 
@@ -141,7 +142,7 @@ require PROJECT_ROOT . '/includes/layouts/site/header.php';
         <?php endforeach; ?>
         <div class="total"><span>Total:</span><strong id="total-amount" data-base="<?= (int) $baseTotal ?>"><?= format_rupiah($total) ?></strong></div>
         <h3 style="margin-top:1.5rem">Payment Method:</h3>
-        <?= render_payment_select() ?>
+        <?= render_payment_select('booking-form', $payment) ?>
       </aside>
       <div class="checkout-actions">
         <?php if ($done): ?>

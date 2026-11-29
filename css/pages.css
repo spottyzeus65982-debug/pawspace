@@ -646,3 +646,25 @@ label.slot:has(input:focus-visible) { outline: 2px solid var(--dark); outline-of
 .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .res-form .btn { width: 100%; margin-top: 8px; }
 @media (max-width: 600px) { .field-row { grid-template-columns: 1fr; } }
+
+/* Number of pets: the generic ".res-form input[type=number]" rule gave this input height 60px, a border radius and a white
+   background, so it covered the outline of the box. Inside the stepper the input must be borderless and fit the box. */
+.stepper { overflow: hidden; box-sizing: border-box; }
+.res-form .stepper input[type=number] { height: 100%; width: auto; flex: 1; min-width: 0; padding: 0; border: 0 !important; border-radius: 0; background: transparent; outline: 0; box-shadow: none; }
+
+/* Payment method dropdown (Qris, Bank Transfer, E-Wallet, Credit/Debit Card, Cash) */
+.pay-menu { background: #fff; border-radius: 4px; }
+.pay-row { display: flex; align-items: center; gap: 22px; width: 100%; height: 61px; padding: 0 16px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.pay-current { padding-right: 52px; }
+.pay-ico { display: grid; place-items: center; flex: 0 0 auto; width: 52px; height: 35px; background: var(--green); color: #281208; border-radius: 4px; }
+.pay-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pay-options { position: absolute; left: 0; right: 0; top: 100%; z-index: 30; margin: 0; padding: 0; list-style: none; background: #fff; border-radius: 0 0 4px 4px; box-shadow: 0 10px 24px rgba(40, 18, 8, .18); }
+.pay-options[hidden], .pay-options li[hidden] { display: none; }
+.pay-row:hover, .pay-row:focus-visible { background: #F4EDDC; outline: 0; }
+
+/* Landing banner: slides fade into each other (all slides share one grid cell, so the banner never jumps in height) */
+.banner { display: grid; }
+.banner-slide { grid-area: 1 / 1; display: grid; visibility: hidden; opacity: 0; transition: opacity .7s ease, visibility 0s linear .7s; }
+.banner-slide.active { visibility: visible; opacity: 1; transition: opacity .7s ease, visibility 0s; }
+@media (max-width: 900px) { .banner-slide { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .banner-slide, .banner-slide.active { transition: none; } }

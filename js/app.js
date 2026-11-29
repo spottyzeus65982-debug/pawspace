@@ -10,16 +10,13 @@ document.addEventListener('DOMContentLoaded', function () {
       slides.forEach(function (s, n) { s.classList.toggle('active', n === current); });
     };
     var play = function () {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
       clearInterval(timer);
-      timer = setInterval(function () { show(current + 1); }, 7000);
+      timer = setInterval(function () { show(current + 1); }, 5000);   // next slide every 5 seconds (the fade is switched off by CSS for reduced motion)
     };
     banner.addEventListener('click', function (e) {
       var dot = e.target.closest('[data-banner-dot]');
       if (dot) { show(parseInt(dot.getAttribute('data-banner-dot'), 10)); play(); }
     });
-    banner.addEventListener('mouseenter', function () { clearInterval(timer); });
-    banner.addEventListener('mouseleave', play);
     play();
   }
 
@@ -97,6 +94,36 @@ document.addEventListener('DOMContentLoaded', function () {
         if (data && data.ok) { location.hash = 'added'; location.reload(); } else { alert('Could not add the product. Please try again.'); }
       });
     });
+  });
+
+  // Payment method dropdown: the first row shows the choice, the rows below list the other methods
+  document.querySelectorAll('[data-pay-menu]').forEach(function (menu) {
+    var current = menu.querySelector('.pay-current');
+    var list = menu.querySelector('.pay-options');
+    var field = menu.querySelector('input[name="payment"]');
+    var close = function () { list.hidden = true; current.setAttribute('aria-expanded', 'false'); };
+    var sync = function () {
+      list.querySelectorAll('[data-pay-value]').forEach(function (option) {
+        option.parentNode.hidden = option.getAttribute('data-pay-value') === field.value;
+      });
+    };
+    current.addEventListener('click', function () {
+      var open = list.hidden;
+      list.hidden = !open;
+      current.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    list.addEventListener('click', function (e) {
+      var option = e.target.closest('[data-pay-value]');
+      if (!option) { return; }
+      field.value = option.getAttribute('data-pay-value');
+      current.querySelector('.pay-label').textContent = field.value;
+      current.querySelector('.pay-ico').innerHTML = option.querySelector('.pay-ico').innerHTML;
+      sync();
+      close();
+    });
+    document.addEventListener('click', function (e) { if (!menu.contains(e.target)) { close(); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { close(); } });
+    sync();
   });
 
   // Number of pets stepper
