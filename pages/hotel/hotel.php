@@ -49,7 +49,7 @@ render_hero(
           <label for="pets">Number of Pet</label>
           <div class="stepper">
             <button type="button" data-step="-1" aria-label="Fewer pets">&minus;</button>
-            <input id="pets" type="number" min="1" max="9" value="1" name="pets">
+            <input id="pets" type="number" min="1" max="100" value="1" name="pets">
             <button type="button" data-step="1" aria-label="More pets">+</button>
           </div>
         </div>
